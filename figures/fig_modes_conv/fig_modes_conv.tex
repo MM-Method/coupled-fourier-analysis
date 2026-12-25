@@ -1,0 +1,92 @@
+% The two modes of pure convection.
+% 1. Run fig_modes_conv_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice (the second
+%    run places the legend). This gives fig_modes_conv.pdf.
+% The schemes are chosen in \schemes below; all of Table 1 are in the .dat files.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.16}
+
+\newcommand{\schemes}{MMEX4,MMEX6,MMEX8,MMCOM6}
+\definecolor{cMMEX4}{HTML}{000000}
+\definecolor{cMMEX6}{HTML}{0B8A6A}
+\definecolor{cMMEX8}{HTML}{B0307A}
+\definecolor{cMMCOM6}{HTML}{8A6D00}
+\definecolor{cMMEX10}{HTML}{5A5A5A}
+\definecolor{cMMCOM8}{HTML}{3B7DD8}
+\definecolor{cMMCOM10}{HTML}{A33B1F}
+\pgfplotsset{
+  mkMMEX4/.style={mark=*}, mkMMEX6/.style={mark=square*},
+  mkMMEX8/.style={mark=triangle*}, mkMMCOM6/.style={mark=diamond*},
+  mkMMEX10/.style={mark=o}, mkMMCOM8/.style={mark=square}, mkMMCOM10/.style={mark=diamond},
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-}, unbounded coords=jump,
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1,
+      /tikz/every even column/.append style={column sep=4pt}},
+    legend cell align=left},
+  common/.style={line width=0.9pt, mark size=1.6pt, mark options={solid}},
+}
+\tikzset{guide/.style={black!25, line width=0.4pt}, exact/.style={black!55, line width=0.5pt}}
+% #1 data prefix, #2 column, #3 extra options
+\newcommand{\curves}[3]{%
+  \foreach \s in \schemes {%
+    \edef\temp{\noexpand\addplot[c\s, common, mk\s, mark repeat=100, mark phase=50, #3]
+      table[x=kh_over_pi, y=#2] {#1_\s.dat};}\temp}}
+% (c,d) show the secondary mode only, dashed as in (a,b)
+\newcommand{\sizes}[2]{%
+  \foreach \s in \schemes {%
+    \edef\temp{\noexpand\addplot[c\s, common, mk\s, mark repeat=100, mark phase=50, dashed]
+      table[x=kh_over_pi, y expr=abs(\noexpand\thisrow{#2})] {#1_\s.dat};}\temp}}
+
+\tikzset{note/.style={font=\footnotesize, black!75, inner sep=1.5pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.55cm, vertical sep=1.75cm},
+  width=6.1cm, xmin=0, xmax=2, xtick={0,0.5,1,1.5,2}, xlabel={$kh/\pi$}]
+\nextgroupplot[height=5.6cm, title={\textbf{(a)} Modified wavenumber}, ymin=-6.4, ymax=6.4,
+  ytick={-6,-4,...,6}, ylabel={Modified wavenumber $kh\,T$}, legend to name=leg]
+\foreach \s in \schemes {\edef\temp{\noexpand\addlegendimage{c\s, common, mk\s}
+  \noexpand\addlegendentry{\s}}\temp}
+\addlegendimage{black, line width=0.9pt}\addlegendentry{primary}
+\addlegendimage{black, line width=0.9pt, dashed}\addlegendentry{secondary}
+\addlegendimage{exact}\addlegendentry{exact waves}
+\draw[guide] (axis cs:1,-6.4) -- (axis cs:1,6.4) (axis cs:0,0) -- (axis cs:2,0);
+\addplot[exact, domain=0:2, samples=2, forget plot] {pi*x};
+\addplot[exact, domain=0:2, samples=2, forget plot] {pi*x-2*pi};
+\curves{conv}{kstar_p}{}
+\curves{conv}{kstar_s}{dashed}
+\node[note, anchor=south east] at (axis cs:1.62,5.1) {exact, wave $k$};
+\node[note, anchor=north west] at (axis cs:0.36,-5.1) {exact, partner $k'$};
+\nextgroupplot[height=5.6cm, title={\textbf{(b)} Phase speed}, ymin=-4, ymax=1.5,
+  ytick={-4,-3,...,1}, ylabel={Phase speed $T=c/a$}]
+\draw[guide] (axis cs:1,-4) -- (axis cs:1,1.5) (axis cs:0,0) -- (axis cs:2,0);
+\addplot[exact, domain=0:2, samples=2] {1};
+\addplot[exact, domain=0.4:2, samples=80] {1-2/x};
+\curves{conv}{T_p}{}
+\curves{conv}{T_s}{dashed}
+\node[note, anchor=south west] at (axis cs:0.05,1.12) {with the wave};
+\node[note, anchor=south east] at (axis cs:1.97,-3.95) {against the wave};
+\node[note, anchor=west] at (axis cs:0.52,-3.1) {exact, partner $k'$};
+\nextgroupplot[height=4.6cm, ymode=log, ymin=1e-8, ymax=20, ytick={1e-8,1e-6,1e-4,1e-2,1},
+  title={\textbf{(c)} Initial coefficient, secondary mode, PV}, ylabel={Relative magnitude $|\alpha_1|$}]
+\draw[guide] (axis cs:1,1e-8) -- (axis cs:1,20);
+\sizes{conv}{share_PV}
+\node[note, anchor=south] at (axis cs:1.5,1.5e-8) {positive};
+\nextgroupplot[height=4.6cm, ymode=log, ymin=1e-8, ymax=20, ytick={1e-8,1e-6,1e-4,1e-2,1},
+  title={\textbf{(d)} Initial coefficient, secondary mode, CV}, ylabel={Relative magnitude $|\alpha_2|$}]
+\draw[guide] (axis cs:1,1e-8) -- (axis cs:1,20);
+\sizes{conv}{share_CV}
+\node[note, anchor=south] at (axis cs:1.5,1.5e-8) {negative};
+\end{groupplot}
+\node[anchor=north] at ([yshift=-1.0cm]$(group c1r2.south west)!0.5!(group c2r2.south east)$)
+  {\pgfplotslegendfromname{leg}};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,73 @@
+% Pure convection: the amplitudes are bounded, the CV ratio is not.
+% 1. Run fig_bounded_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice (the second
+%    run places the legends). This gives fig_bounded.pdf.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.16}
+
+\definecolor{cPV}{HTML}{1F5FA8}
+\definecolor{cMMEX4}{HTML}{000000}
+\definecolor{cMMEX8}{HTML}{B0307A}
+\definecolor{cMMCOM6}{HTML}{8A6D00}
+\definecolor{cE}{HTML}{7A3E9D}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-}, unbounded coords=jump,
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1,
+      /tikz/every even column/.append style={column sep=6pt}},
+    legend cell align=left},
+  % one style per series, the same in (a), (b) and (c)
+  PV/.style={cPV, line width=0.9pt},
+  lwMMEX4/.style={line width=0.5pt}, lwMMEX8/.style={line width=0.9pt}, lwMMCOM6/.style={line width=0.9pt},
+  every y tick scale label/.style={at={(1,1)}, anchor=south east, inner sep=1pt},
+  mkMMEX4/.style={mark=*}, mkMMEX8/.style={mark=triangle*}, mkMMCOM6/.style={mark=diamond*},
+  common/.style={mark size=1.6pt, mark options={solid}, mark repeat=90, mark phase=45},
+  Enorm/.style={cE, line width=1pt},
+  PVs/.style={only marks, mark=*, mark size=1.1pt, mark options={fill=white, draw=cPV}},
+  CVs/.style={only marks, mark=square*, mark size=1.1pt, mark options={fill=white, draw=cMMEX4}},
+}
+\tikzset{guide/.style={black!25, line width=0.4pt}, note/.style={font=\footnotesize, black!75, inner sep=1.5pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.5cm}, width=3.45cm, height=4.2cm]
+\nextgroupplot[title={\textbf{(a)} Largest ratio in time}, xmin=0, xmax=2, xtick={0,0.5,1,1.5,2}, xlabel={$kh/\pi$},
+  ymode=log, ymin=0.5, ymax=1000, ytick={1,10,100,1000}, ylabel={Amplitude$\,/\,$its initial value}, legend to name=lega]
+\foreach \s in {MMEX4,MMEX8,MMCOM6} {\edef\temp{\noexpand\addlegendimage{c\s, lw\s, mk\s, mark size=1.6pt}
+  \noexpand\addlegendentry{CV, \s}}\temp}
+\addlegendimage{PV}\addlegendentry{PV}
+\addlegendimage{black!55, dashed, line width=0.9pt}\addlegendentry{initial CV}
+\foreach \s in {MMEX4,MMEX8,MMCOM6} {\edef\temp{
+  \noexpand\addplot[c\s, lw\s, common, mk\s] table[x=kh_over_pi, y=ratio_CV] {peak_\s.dat};}\temp}
+\addplot[PV, domain=0:2, samples=2] {1};
+\nextgroupplot[title={\textbf{(b)} Largest amplitude in time}, xmin=0, xmax=2, xtick={0,0.5,1,1.5,2}, xlabel={$kh/\pi$},
+  ymin=0, ymax=1.3, ytick={0,0.25,...,1.25}, yticklabel style={/pgf/number format/fixed}, ylabel={Amplitude}]
+\addplot[black!55, dashed, line width=0.9pt] table[x=kh_over_pi, y=S] {peak_MMEX4.dat};
+\addplot[black, line width=0.7pt, densely dotted] table[x=kh_over_pi, y=bound] {peak_MMEX4.dat};
+\foreach \s in {MMEX4,MMEX8,MMCOM6} {\edef\temp{
+  \noexpand\addplot[c\s, lw\s, common, mk\s] table[x=kh_over_pi, y=actual_CV] {peak_\s.dat};}\temp}
+\addplot[PV, domain=0:2, samples=2] {1};
+\node[note, anchor=south west] at (axis cs:0.45,1.14) {bound, MMEX4};
+\nextgroupplot[title={\textbf{(c)} MMEX4, $kh=1.9\pi$}, xmin=0, xmax=15, xtick={0,5,10,15}, xlabel={$at/h$},
+  ymin=0, ymax=1.1, ytick={0,0.25,...,1}, yticklabel style={/pgf/number format/fixed}, ylabel={Amplitude}, legend to name=legc]
+\addplot[PV, forget plot] table[x=x, y=PV] {history.dat};
+\addplot[cMMEX4, lwMMEX4, forget plot] table[x=x, y=CV] {history.dat};
+\addplot[PVs] table[x=x, y=PV] {history_sim.dat};
+\addplot[CVs] table[x=x, y=CV] {history_sim.dat};
+\legend{{PV, simulation in (c)}, {CV, simulation in (c)}}
+\addplot[black!55, dashed, line width=0.9pt, domain=0:15, samples=2, forget plot] {0.0524};
+\end{groupplot}
+\node[anchor=north] at ([yshift=-0.95cm]$(group c1r1.south west)!0.5!(group c3r1.south east)$)
+  {\pgfplotslegendfromname{lega}};
+\node[anchor=north] at ([yshift=-1.4cm]$(group c1r1.south west)!0.5!(group c3r1.south east)$)
+  {\pgfplotslegendfromname{legc}};
+\end{tikzpicture}
+\end{document}

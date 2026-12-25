@@ -1,0 +1,63 @@
+% A wave packet separates the two modes in pure convection.
+% 1. Run fig_packet_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice.
+%    This gives fig_packet.pdf.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.16}
+
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-}, unbounded coords=jump,
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt}},
+  PV/.style={black, line width=0.8pt, densely dotted},
+  CV/.style={black, line width=0.8pt, solid},
+  start/.style={black!40, line width=1.0pt},
+  theory/.style={only marks, mark size=1.5pt, mark options={fill=white, draw=black, solid, line width=0.5pt}},
+}
+\tikzset{guide/.style={black!25, line width=0.4pt},
+  note/.style={font=\scriptsize, inner sep=1.5pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.6cm}, height=4.3cm]
+% ---- group velocities
+\nextgroupplot[width=3.0cm, title={\textbf{(a)}}, xmin=0, xmax=2, ymin=-2.1, ymax=1.4,
+  xtick={0,0.5,...,2}, ytick={-2,-1,0,1}, xlabel={$kh/\pi$}, ylabel={Group velocity $v/a$}]
+\draw[guide] (axis cs:0,0) -- (axis cs:2,0) (axis cs:1,-2.1) -- (axis cs:1,1.4);
+\addplot[black, line width=0.9pt] table[x=kh_over_pi, y=v_p] {group_velocity.dat};
+\addplot[black, line width=0.9pt, dashed] table[x=kh_over_pi, y=v_s] {group_velocity.dat};
+\addplot[only marks, mark=*, mark size=1.5pt, black] coordinates {(0.5,0.9701) (0.5,-0.9701)};
+\node[note, anchor=south] at (axis cs:0.5,1.04) {primary};
+\node[note, anchor=west] at (axis cs:0.4,-1.5) {secondary};
+% ---- the packet at at/h = 0 and 40
+\nextgroupplot[width=4.3cm, title={\textbf{(b)}}, ymode=log, xmin=-80, xmax=80, ymin=1e-5, ymax=6,
+  xtick={-80,-40,0,40,80}, ytick={1e-5,1e-4,1e-3,1e-2,1e-1,1}, xlabel={$x/h$},
+  ylabel={Envelope$\,/\,$initial maximum}]
+\addplot[start] table[x=x_PV, y=PV] {envelope_00.dat};
+\addplot[CV] table[x=x_CV, y=CV] {envelope_40.dat};
+\addplot[PV] table[x=x_PV, y=PV] {envelope_40.dat};
+\addplot[theory, mark=*] table[x=x, y=PV] {peaks.dat};
+\addplot[theory, mark=square*] table[x=x, y=CV] {peaks.dat};
+\node[note, anchor=south, text=black!60] at (axis cs:0,1.05) {$at=0$};
+\node[note, anchor=south] at (axis cs:42,1.05) {$at=40h$};
+\node[note, anchor=south] at (axis cs:-39,5.5e-3) {PV};
+\node[note, anchor=north] at (axis cs:-39,1.6e-3) {CV};
+% ---- local speed at the centre of the main packet
+\nextgroupplot[width=3.6cm, title={\textbf{(c)}}, xmin=0, xmax=25, ymin=0.987, ymax=1.001,
+  xtick={0,5,...,25}, ytick={0.988,0.992,0.996,1}, xlabel={$at/h$}, ylabel={Local speed of CV, $c_2/a$},
+  yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=3}]
+\addplot[black!40, line width=0.6pt] table[x=at, y=wave] {speed.dat};
+\addplot[CV] table[x=at, y=packet] {speed.dat};
+\addplot[black, line width=0.6pt, densely dashed] table[x=at, y=upper] {speed.dat};
+\addplot[black, line width=0.6pt, densely dashed] table[x=at, y=lower] {speed.dat};
+\node[note, fill=white, text=black!60] at (axis cs:18.5,0.99795) {single wave};
+\node[note, fill=white] at (axis cs:18.5,0.99525) {packet};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

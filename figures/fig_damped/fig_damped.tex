@@ -1,0 +1,56 @@
+% Amplitude and speed of PV and CV with convection and diffusion.
+% 1. Run fig_damped_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice (the second
+%    run places the legend). This gives fig_damped.pdf.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.16}
+
+\definecolor{cPV}{HTML}{1F5FA8}
+\definecolor{cCV}{HTML}{C65102}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-}, unbounded coords=jump,
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1,
+      /tikz/every even column/.append style={column sep=6pt}},
+    legend cell align=left},
+  PV/.style={cPV, line width=1.1pt, dash pattern=on 5pt off 1.5pt on 1pt off 1.5pt},
+  CV/.style={cCV, line width=1.3pt, densely dotted},
+  PVs/.style={only marks, mark=*, mark size=1.1pt, mark options={fill=white, draw=cPV}},
+  CVs/.style={only marks, mark=square*, mark size=1.1pt, mark options={fill=white, draw=cCV}},
+}
+\tikzset{guide/.style={black!25, line width=0.4pt}}
+\tikzset{level/.style={black!55, line width=0.5pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.9cm},
+  width=5.2cm, height=3.9cm, xmin=0, xmax=0.6, xlabel={$\nu t/h^2$},
+  yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=3}]
+\nextgroupplot[title={\textbf{(a)}}, ymin=0.993, ymax=1.004, ytick={0.994,0.996,...,1.004},
+  ylabel={Amplitude$\,/\,$primary decay}, legend to name=leg]
+\draw[level] (axis cs:0,1) -- (axis cs:0.6,1);
+\addplot[PV] table[x=time, y=amp_PV] {theory.dat};
+\addplot[CV] table[x=time, y=amp_CV] {theory.dat};
+\addplot[PVs] table[x=time, y=amp_PV] {simulation.dat};
+\addplot[CVs] table[x=time, y=amp_CV] {simulation.dat};
+\legend{PV, CV, {PV, simulation}, {CV, simulation}}
+\nextgroupplot[title={\textbf{(b)}}, ymin=0.984, ymax=1.0015, ytick={0.985,0.990,0.995,1.000},
+  ylabel={Local speed $c_i/a$}]
+\draw[level] (axis cs:0,0.99415999) -- (axis cs:0.6,0.99415999);
+\addplot[PV] table[x=time, y=local_PV] {theory.dat};
+\addplot[CV] table[x=time, y=local_CV] {theory.dat};
+\addplot[PVs] table[x=time, y=local_PV] {simulation.dat};
+\addplot[CVs] table[x=time, y=local_CV] {simulation.dat};
+\end{groupplot}
+\node[anchor=north] at ([yshift=-0.95cm]$(group c1r1.south west)!0.5!(group c2r1.south east)$)
+  {\pgfplotslegendfromname{leg}};
+\end{tikzpicture}
+\end{document}

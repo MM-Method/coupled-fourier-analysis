@@ -1,0 +1,54 @@
+% Decay rates under pure diffusion.
+% 1. Run fig_rates_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice (the second
+%    run places the legend). This gives fig_rates.pdf.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.16}
+
+\definecolor{cPV}{HTML}{1F5FA8}
+\definecolor{cCV}{HTML}{C65102}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-}, unbounded coords=jump,
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1,
+      /tikz/every even column/.append style={column sep=6pt}},
+    legend cell align=left},
+  PV/.style={cPV, line width=1.1pt, dash pattern=on 5pt off 1.5pt on 1pt off 1.5pt},
+  CV/.style={cCV, line width=1.3pt, densely dotted},
+}
+\tikzset{guide/.style={black!25, line width=0.4pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=0.9cm, yticklabels at=edge left},
+  width=5.6cm, height=3.9cm, xmin=0, xmax=2, ymin=0, ymax=1.6,
+  ytick={0,0.4,...,1.6},
+  restrict y to domain=-1:4, xlabel={$kh/\pi$}]
+\nextgroupplot[title={\textbf{(a)} MMEX4}, ylabel={Decay rate$\,/\,\nu k^2$},
+  legend to name=leg]
+\draw[guide] (axis cs:1,0) -- (axis cs:1,1.6);
+\addplot[black, dashed, line width=0.8pt] table[x=kh_over_pi, y=rho_secondary] {rates_MMEX4.dat};
+\addplot[black, line width=0.8pt] table[x=kh_over_pi, y=rho_primary] {rates_MMEX4.dat};
+\addplot[PV] table[x=kh_over_pi, y=r_PV] {rates_MMEX4.dat};
+\addplot[CV] table[x=kh_over_pi, y=r_CV] {rates_MMEX4.dat};
+\legend{secondary $\rho_{\mathrm s}$, primary $\rho_{\mathrm p}$,
+  initial PV rate $r_1$, initial CV rate $r_2$}
+\nextgroupplot[title={\textbf{(b)} MMEX8}]
+\draw[guide] (axis cs:1,0) -- (axis cs:1,1.6);
+\addplot[black, dashed, line width=0.8pt] table[x=kh_over_pi, y=rho_secondary] {rates_MMEX8.dat};
+\addplot[black, line width=0.8pt] table[x=kh_over_pi, y=rho_primary] {rates_MMEX8.dat};
+\addplot[PV] table[x=kh_over_pi, y=r_PV] {rates_MMEX8.dat};
+\addplot[CV] table[x=kh_over_pi, y=r_CV] {rates_MMEX8.dat};
+\end{groupplot}
+\node[anchor=north] at ([yshift=-0.95cm]$(group c1r1.south west)!0.5!(group c2r1.south east)$)
+  {\pgfplotslegendfromname{leg}};
+\end{tikzpicture}
+\end{document}
