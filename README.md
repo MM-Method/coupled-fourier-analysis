@@ -42,7 +42,7 @@ pdflatex fig_transition.tex
 pdflatex fig_transition.tex
 ```
 
-The figure scripts need only NumPy. The checks also need SciPy, mpmath and SymPy.
+The figure scripts and `step_limit_check.py` need only NumPy. The other checks also need SciPy, mpmath and SymPy.
 Tested with Python 3.13, NumPy 2.5, SciPy 1.18, mpmath 1.3 and SymPy 1.14. Each script
 finishes in less than a minute.
 
@@ -59,6 +59,7 @@ finishes in less than a minute.
 | Proposition 8, size of the secondary mode | `second_mode_and_norm_check.py` | leading terms of Table 4 against the exact decomposition, 60 digits | MMEX4, MMEX6, MMEX8 |
 | Proposition 10, order of the decay rates | `signs_and_rates_check.py` | assumptions of the proposition, by exact counts of zeros | all seven |
 | Section 6.1, largest decay rate | `signs_and_rates_check.py` | both rates lie between 0 and the long-wave limit, by exact counts of zeros | all seven |
+| Section 6.1, step limits and transient growth | `step_limit_check.py` | limit of pure diffusion from Table 1; cell Péclet number up to which it holds, by bisection; largest growth of the norm at sampled wavenumbers and `Gamma` from 0 to 100 | all seven |
 
 What to expect:
 
@@ -68,6 +69,8 @@ What to expect:
   the norm at rounding level.
 - `second_mode_and_norm_check.py` prints changes of the norm at rounding level, and
   ratios to the predicted leading terms that tend to one as `kh` decreases.
+- `step_limit_check.py` prints `2.746` for MMEX4 and `3.069` for MMEX8 as the largest
+  `Gamma`, and growth factors of at most `1.225` up to 90 % of the limit.
 
 The other propositions are proved in the paper and have no separate check.
 
