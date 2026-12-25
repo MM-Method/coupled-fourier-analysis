@@ -1,0 +1,70 @@
+% MMEX4 at kh = 10 pi/9 (PV changes sign) and at kh = 3 pi/4 (it does not),
+% in diffusion.
+% 1. Run fig_reversal_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice (the second
+%    run places the legend). This gives fig_reversal.pdf.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.16}
+
+\definecolor{cPV}{HTML}{1F5FA8}
+\definecolor{cCV}{HTML}{C65102}
+\definecolor{cE}{HTML}{7A3E9D}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-}, unbounded coords=jump,
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1,
+      /tikz/every even column/.append style={column sep=6pt}},
+    legend cell align=left},
+  PV/.style={cPV, line width=1.1pt, dash pattern=on 5pt off 1.5pt on 1pt off 1.5pt},
+  CV/.style={cCV, line width=1.3pt, densely dotted},
+  Enorm/.style={cE, line width=1pt},
+}
+\tikzset{guide/.style={black!25, line width=0.4pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.7cm, vertical sep=1.65cm},
+  width=5.1cm, height=3.4cm, xmin=0, xmax=14, xtick={0,2,...,14}, xlabel={$\tau=\nu k^2t$}]
+\nextgroupplot[title={\textbf{(a)} $kh=10\pi/9$}, ymode=log, ymin=1e-6, ymax=1.5,
+  ytick={1e-6,1e-5,1e-4,1e-3,1e-2,1e-1,1},
+  ylabel={$|\text{Amplitude}|\,/\,$initial}, legend to name=leg]
+\addplot[PV] table[x=tau, y=amp_PV] {reversal.dat};
+\addplot[CV] table[x=tau, y=amp_CV] {reversal.dat};
+\addplot[Enorm] table[x=tau, y=norm] {reversal.dat};
+\addplot[black, line width=0.4pt] table[x=tau, y=exact] {reversal.dat};
+\addlegendimage{black, dashed, line width=0.7pt}
+\addlegendimage{black, line width=1pt}
+\legend{PV, CV, norm $\sqrt{E/E_0}$, exact, secondary $\rho_{\mathrm s}$, primary $\rho_{\mathrm p}$}
+\nextgroupplot[title={\textbf{(b)} $kh=10\pi/9$}, ymin=0.5, ymax=1.6, ytick={0.6,0.8,...,1.6},
+  restrict y to domain=0:4, ylabel={Mean decay rate$\,/\,\nu k^2$}]
+\addplot[black, dashed, line width=0.7pt] table[x=tau, y=rho_secondary] {reversal.dat};
+\addplot[black, line width=1pt] table[x=tau, y=rho_primary] {reversal.dat};
+\addplot[PV] table[x=tau, y=rate_PV] {reversal.dat};
+\addplot[CV] table[x=tau, y=rate_CV] {reversal.dat};
+% second row: below pi. rho_s = 2.07 lies above the range of panel (d).
+\nextgroupplot[title={\textbf{(c)} $kh=3\pi/4$}, ymode=log, ymin=1e-6, ymax=1.5,
+  ytick={1e-6,1e-5,1e-4,1e-3,1e-2,1e-1,1},
+  ylabel={$|\text{Amplitude}|\,/\,$initial}]
+\addplot[Enorm] table[x=tau, y=norm] {below_pi.dat};
+\addplot[PV] table[x=tau, y=amp_PV] {below_pi.dat};
+\addplot[CV] table[x=tau, y=amp_CV] {below_pi.dat};
+\addplot[black, line width=0.4pt] table[x=tau, y=exact] {below_pi.dat};
+\nextgroupplot[title={\textbf{(d)} $kh=3\pi/4$}, ymin=0.92, ymax=0.98,
+  ytick={0.92,0.94,0.96,0.98}, yticklabel style={/pgf/number format/.cd,
+  fixed, fixed zerofill, precision=2}, ylabel={Mean decay rate$\,/\,\nu k^2$}]
+\addplot[black, line width=1pt] table[x=tau, y=rho_primary] {below_pi.dat};
+\addplot[PV] table[x=tau, y=rate_PV] {below_pi.dat};
+\addplot[CV] table[x=tau, y=rate_CV] {below_pi.dat};
+\end{groupplot}
+\node[anchor=north] at ([yshift=-0.95cm]$(group c1r2.south west)!0.5!(group c2r2.south east)$)
+  {\pgfplotslegendfromname{leg}};
+\end{tikzpicture}
+\end{document}

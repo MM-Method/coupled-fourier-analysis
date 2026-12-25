@@ -1,0 +1,94 @@
+% The two modes under four-stage Runge-Kutta time integration.
+% 1. Run fig_rk4_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice (the second
+%    run places the legends). This gives fig_rk4.pdf.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.16}
+
+\definecolor{cPV}{HTML}{1F5FA8}
+\definecolor{cCV}{HTML}{C65102}
+\definecolor{cMMEX4}{HTML}{000000}
+\definecolor{cMMEX8}{HTML}{B0307A}
+\definecolor{cMMCOM6}{HTML}{8A6D00}
+\pgfplotsset{
+  mkMMEX4/.style={mark=*}, mkMMEX8/.style={mark=triangle*}, mkMMCOM6/.style={mark=diamond*},
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-},
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1,
+      /tikz/every even column/.append style={column sep=6pt}},
+    legend cell align=left},
+  common/.style={line width=0.9pt, mark size=1.6pt, mark options={solid}, mark repeat=200, mark phase=100},
+  PV/.style={cPV, line width=1.0pt},
+  CV/.style={cCV, line width=1.0pt, densely dotted},
+  PVs/.style={only marks, mark=*, mark size=1.1pt, mark options={fill=white, draw=cPV}},
+  CVs/.style={only marks, mark=square*, mark size=1.1pt, mark options={fill=white, draw=cCV}},
+}
+\tikzset{guide/.style={black!25, line width=0.4pt}, thinref/.style={black!55, line width=0.5pt},
+  note/.style={font=\footnotesize, black!75, inner sep=1.5pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.65cm, vertical sep=1.65cm},
+  width=6.0cm, height=4.0cm, yticklabel style={/pgf/number format/fixed}]
+\nextgroupplot[title={\textbf{(a)} Convection, $a\Delta t/h=0.5$}, xmin=0, xmax=2,
+  xtick={0,0.5,1,1.5,2}, xlabel={$kh/\pi$}, ymin=0.75, ymax=1.01, ytick={0.75,0.8,...,1.0},
+  ylabel={Factor per step $|g|$}, legend to name=lega]
+\foreach \s in {MMEX4,MMEX8,MMCOM6} {\edef\temp{\noexpand\addlegendimage{c\s, line width=0.9pt, mk\s, mark size=1.6pt}
+  \noexpand\addlegendentry{\s}}\temp}
+\addlegendimage{black, line width=0.9pt}\addlegendentry{primary}
+\addlegendimage{black, line width=0.9pt, dashed}\addlegendentry{secondary}
+\draw[guide] (axis cs:1,0.75) -- (axis cs:1,1.01);
+\foreach \s in {MMEX4,MMEX8,MMCOM6} {\edef\temp{
+  \noexpand\addplot[c\s, common, mk\s] table[x=kh_over_pi, y=g_p] {factor_\s.dat};
+  \noexpand\addplot[c\s, common, mk\s, dashed] table[x=kh_over_pi, y=g_s] {factor_\s.dat};}\temp}
+\nextgroupplot[title={\textbf{(b)} MMEX4, $kh=3\pi/4$}, xmin=0, xmax=30, xlabel={$at/h$},
+  ymin=0.978, ymax=1.022, ytick={0.98,0.99,...,1.02},
+  yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=2},
+  ylabel={Amplitude$\,/\,$primary mode}, legend to name=legb]
+\addlegendimage{PV}\addlegendentry{PV}
+\addlegendimage{CV}\addlegendentry{CV}
+\addlegendimage{PVs}\addlegendentry{PV, simulation}
+\addlegendimage{CVs}\addlegendentry{CV, simulation}
+\draw[cPV, line width=0.5pt] (axis cs:0,1.0178) -- (axis cs:30,1.0178) (axis cs:0,0.9822) -- (axis cs:30,0.9822);
+\node[note, anchor=south east] at (axis cs:30,1.0178) {range of PV, exact in time};
+\addplot[PV] table[x=x, y=PV] {below_pi.dat};
+\addplot[CV] table[x=x, y=CV] {below_pi.dat};
+\addplot[PVs] table[x=x, y=PV] {below_pi_sim.dat};
+\addplot[CVs] table[x=x, y=CV] {below_pi_sim.dat};
+\nextgroupplot[title={\textbf{(c)} MMEX4, $kh=5\pi/4$}, xmin=0, xmax=60, xlabel={$at/h$},
+  ymode=log, ymin=3e-3, ymax=1.5, ytick={1e-2,1e-1,1}, ylabel={Amplitude$\,/\,$initial}]
+\addplot[thinref] table[x=x, y=PV_prim] {above_pi.dat};
+\addplot[thinref, dashed] table[x=x, y=PV_sec] {above_pi.dat};
+\addplot[PV] table[x=x, y=PV] {above_pi.dat};
+\addplot[CV] table[x=x, y=CV] {above_pi.dat};
+\addplot[PVs, mark repeat=4] table[x=x, y=PV] {above_pi_sim.dat};
+\addplot[CVs, mark repeat=4] table[x=x, y=CV] {above_pi_sim.dat};
+\node[note, anchor=east] at (axis cs:39,0.0085) {primary};
+\node[note, anchor=north] at (axis cs:8,0.075) {secondary};
+\nextgroupplot[title={\textbf{(d)} Diffusion, MMEX4, $kh=\pi/2$}, xmin=0, xmax=0.19,
+  xtick={0,0.05,0.1,0.15}, xlabel={$\nu\Delta t/h^2$}, ymin=0, ymax=1.03, ytick={0,0.25,0.5,0.75,1},
+  xticklabel style={/pgf/number format/fixed}, ylabel={Factor per step $g$}]
+\draw[guide] (axis cs:0.1857,0) -- (axis cs:0.1857,1.03);
+\node[note, anchor=north east] at (axis cs:0.1857,1.03) {limit};
+\addplot[thinref] table[x=r, y=e_p] {diffusion.dat};
+\addplot[thinref, dashed] table[x=r, y=e_s] {diffusion.dat};
+\addplot[black, line width=1pt] table[x=r, y=g_p] {diffusion.dat};
+\addplot[black, line width=1pt, dashed] table[x=r, y=g_s] {diffusion.dat};
+\node[note, anchor=south west] at (axis cs:0.055,0.87) {primary};
+\node[note, anchor=south west] at (axis cs:0.047,0.52) {secondary};
+\node[note, anchor=north east] at (axis cs:0.165,0.13) {exact in time};
+\end{groupplot}
+\node[anchor=north] at ([yshift=-1.0cm]$(group c1r2.south west)!0.5!(group c2r2.south east)$)
+  {\pgfplotslegendfromname{lega}};
+\node[anchor=north] at ([yshift=-1.45cm]$(group c1r2.south west)!0.5!(group c2r2.south east)$)
+  {\pgfplotslegendfromname{legb}};
+\end{tikzpicture}
+\end{document}

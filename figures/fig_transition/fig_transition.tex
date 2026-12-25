@@ -1,0 +1,63 @@
+% Amplitude and speed of PV and CV in pure convection.
+% 1. Run fig_transition_data.py in this folder (writes the .dat files).
+% 2. Compile this file in its own folder with pdflatex, twice (the second
+%    run places the legend). This gives fig_transition.pdf.
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.16}
+
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize, scale only axis, tick align=outside, tick pos=left,
+    axis lines=left, axis line style={-}, unbounded coords=jump,
+    title style={at={(0,1)}, anchor=south west, yshift=1pt, inner sep=1pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1,
+      /tikz/every even column/.append style={column sep=6pt}},
+    legend cell align=left},
+  PV/.style={black, line width=0.8pt, densely dotted},
+  CV/.style={black, line width=0.8pt, solid},
+  PVs/.style={only marks, mark=*, mark size=1.1pt, mark options={fill=white, draw=black, solid, line width=0.4pt}},
+  CVs/.style={only marks, mark=square*, mark size=1.1pt, mark options={fill=white, draw=black, solid, line width=0.4pt}},
+}
+% reference lines: initial amplitude in (a), speed Tp of the primary mode in (b,c)
+\tikzset{one/.style={black, line width=0.5pt, densely dashed}}
+\tikzset{speed/.style={black!40, line width=1.0pt}}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.45cm},
+  width=3.35cm, height=4.1cm, xmin=0, xmax=20, xtick={0,5,...,20}, xlabel={$akt$},
+  yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=2}]
+\nextgroupplot[title={\textbf{(a)}}, ymin=0.92, ymax=1.08,
+  ytick={0.92,0.96,1,1.04,1.08}, ylabel={Amplitude$\,/\,$initial}, legend to name=leg]
+\draw[one] (axis cs:0,1) -- (axis cs:20,1);
+\addplot[PV] table[x=akt, y=amp_PV] {theory.dat};
+\addplot[CV] table[x=akt, y=amp_CV] {theory.dat};
+\addplot[PVs] table[x=akt, y=amp_PV] {simulation.dat};
+\addplot[CVs] table[x=akt, y=amp_CV] {simulation.dat};
+\addlegendimage{black!40, line width=1.0pt}
+\legend{PV, CV, {PV, simulation}, {CV, simulation}, {$T_{\mathrm p}$}}
+\nextgroupplot[title={\textbf{(b)}}, ymin=0.85, ymax=1.02,
+  ytick={0.85,0.90,0.95,1.00}, ylabel={Local speed $c_i/a$}]
+\draw[speed] (axis cs:0,0.934899) -- (axis cs:20,0.934899);
+\addplot[PV] table[x=akt, y=local_PV] {theory.dat};
+\addplot[CV] table[x=akt, y=local_CV] {theory.dat};
+\addplot[PVs] table[x=akt, y=local_PV] {simulation.dat};
+\addplot[CVs] table[x=akt, y=local_CV] {simulation.dat};
+\nextgroupplot[title={\textbf{(c)}}, ymin=0.85, ymax=1.02,
+  ytick={0.85,0.90,0.95,1.00}, ylabel={Mean speed $\bar c_i/a$}]
+\draw[speed] (axis cs:0,0.934899) -- (axis cs:20,0.934899);
+\addplot[PV] table[x=akt, y=mean_PV] {theory.dat};
+\addplot[CV] table[x=akt, y=mean_CV] {theory.dat};
+\addplot[PVs, each nth point=2] table[x=akt, y=mean_PV] {simulation.dat};
+\addplot[CVs, each nth point=2] table[x=akt, y=mean_CV] {simulation.dat};
+\end{groupplot}
+\node[anchor=north] at ([yshift=-0.95cm]$(group c1r1.south west)!0.5!(group c3r1.south east)$)
+  {\pgfplotslegendfromname{leg}};
+\end{tikzpicture}
+\end{document}
